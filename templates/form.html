@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Soru Ekleme Formu</title>
+</head>
+<body>
+    <h1>Soru Ekle</h1>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p style="color: green;">{{ success }}</p>
+    {% endif %}
+
+    <form action="/form" method="post">
+        <label for="question">Soru:</label><br>
+        <input type="text" name="question" value="{{ question | default('') }}" required><br><br>
+
+        <label for="answer">Cevap:</label><br>
+        <textarea name="answer" required>{{ answer | default('') }}</textarea><br><br>
+
+        <label for="keywords">Anahtar Kelimeler (virgülle ayır):</label><br>
+        <input type="text" name="keywords" value="{{ keywords | default('') }}"><br><br>
+
+        <label for="category">Kategori:</label><br>
+        <select name="category">
+            <option value="tahakkuk" {% if category == "tahakkuk" %}selected{% endif %}>Tahakkuk</option>
+            <option value="tahsilat" {% if category == "tahsilat" %}selected{% endif %}>Tahsilat</option>
+            <option value="diğer" {% if category == "diğer" %}selected{% endif %}>Diğer</option>
+        </select><br><br>
+
+        {% if show_confirmation %}
+            <p style="color: orange;">Benzer bir soru bulundu: "{{ similar_question }}" (Benzerlik: {{ similarity | round(2) }})</p>
+            <button type="submit" name="confirm" value="yes">Ekle</button>
+            <button type="submit" name="confirm" value="no">Ekleme</button>
+            <!-- Hidden alanlarla verileri gönderiyoruz -->
+            <input type="hidden" name="question" value="{{ question }}">
+            <input type="hidden" name="answer" value="{{ answer }}">
+            <input type="hidden" name="keywords" value="{{ keywords }}">
+            <input type="hidden" name="category" value="{{ category }}">
+        {% else %}
+            <input type="submit" value="Gönder">
+        {% endif %}
+    </form>
+</body>
+</html>
