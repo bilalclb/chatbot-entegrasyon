@@ -1,20 +1,9 @@
 [
     {
+        "id": 1,
         "question": "Elektrik faturası ne zaman ödenir?",
         "answer": "Her ayın 15’ine kadar ödenmelidir.",
         "keywords": "elektrik,fatura,ödeme,tarih",
         "category": "tahsilat"
-    },
-    {
-        "question": "Tahsilat işlemleri sırasında hangi belgeler gereklidir?",
-        "answer": "Tahsilat işlemleri için genellikle fatura, makbuz ve ödeme dekontu gibi belgeler gereklidir.",
-        "keywords": "tahsilat, belge, fatura, makbuz, ödeme",
-        "category": "tahsilat"
-    },
-    {
-        "question": "Emlak vergisi tahakkuku ne zaman yapılır?",
-        "answer": "Her yıl Mart ayı başında belediyeler tarafından yapılır.",
-        "keywords": "emlak,vergi,tahakkuk,belediye",
-        "category": "tahakkuk"
     }
 ]

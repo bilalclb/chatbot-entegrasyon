@@ -1,48 +1,178 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
+    <meta charset="UTF-8">
     <title>Soru Ekleme Formu</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #f1f8e9);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            width: 420px;
+            max-width: 95%;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #1565c0;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            width: 48%;
+            padding: 10px;
+            font-size: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #1565c0;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #0d47a1;
+        }
+
+        .btn-secondary {
+            background: #e53935;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #b71c1c;
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        p {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        p[style*="color: red"] {
+            background: #ffebee;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        p[style*="color: green"] {
+            background: #e8f5e9;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        p[style*="color: orange"] {
+            background: #fff3e0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(-10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
 </head>
 <body>
-    <h1>Soru Ekle</h1>
+    <div class="container">
+        <h1>Soru Ekle</h1>
 
-    {% if error %}
-        <p style="color: red;">{{ error }}</p>
-    {% endif %}
-
-    {% if success %}
-        <p style="color: green;">{{ success }}</p>
-    {% endif %}
-
-    <form action="/form" method="post">
-        <label for="question">Soru:</label><br>
-        <input type="text" name="question" value="{{ question | default('') }}" required><br><br>
-
-        <label for="answer">Cevap:</label><br>
-        <textarea name="answer" required>{{ answer | default('') }}</textarea><br><br>
-
-        <label for="keywords">Anahtar Kelimeler (virgülle ayır):</label><br>
-        <input type="text" name="keywords" value="{{ keywords | default('') }}"><br><br>
-
-        <label for="category">Kategori:</label><br>
-        <select name="category">
-            <option value="tahakkuk" {% if category == "tahakkuk" %}selected{% endif %}>Tahakkuk</option>
-            <option value="tahsilat" {% if category == "tahsilat" %}selected{% endif %}>Tahsilat</option>
-            <option value="diğer" {% if category == "diğer" %}selected{% endif %}>Diğer</option>
-        </select><br><br>
-
-        {% if show_confirmation %}
-            <p style="color: orange;">Benzer bir soru bulundu: "{{ similar_question }}" (Benzerlik: {{ similarity | round(2) }})</p>
-            <button type="submit" name="confirm" value="yes">Ekle</button>
-            <button type="submit" name="confirm" value="no">Ekleme</button>
-            <!-- Hidden alanlarla verileri gönderiyoruz -->
-            <input type="hidden" name="question" value="{{ question }}">
-            <input type="hidden" name="answer" value="{{ answer }}">
-            <input type="hidden" name="keywords" value="{{ keywords }}">
-            <input type="hidden" name="category" value="{{ category }}">
-        {% else %}
-            <input type="submit" value="Gönder">
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
         {% endif %}
-    </form>
+
+        {% if success %}
+            <p style="color: green;">{{ success }}</p>
+        {% endif %}
+
+        <form action="/form" method="post">
+            <label for="question">Soru:</label>
+            <input type="text" name="question" value="{{ question | default('') }}" required>
+
+            <label for="answer">Cevap:</label>
+            <textarea name="answer" required>{{ answer | default('') }}</textarea>
+
+            <label for="keywords">Anahtar Kelimeler (virgülle ayır):</label>
+            <input type="text" name="keywords" value="{{ keywords | default('') }}">
+
+            <label for="category">Kategori:</label>
+            <select name="category" required>
+                <option value="" disabled selected>Kategori seçin</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+
+            {% if show_confirmation %}
+                <p style="color: orange;">
+                    Benzer bir soru bulundu: "{{ similar_question }}" 
+                    (Benzerlik: {{ ((1 - distance) * 100) | round(2) }}%)
+                </p>
+                <div style="display: flex; justify-content: space-between;">
+                    <button type="submit" name="confirm" value="yes" class="btn btn-primary">Ekle</button>
+                    <button type="submit" name="confirm" value="no" class="btn btn-secondary">Ekleme</button>
+                </div>
+                <!-- Hidden alanlar -->
+                <input type="hidden" name="question" value="{{ question }}">
+                <input type="hidden" name="answer" value="{{ answer }}">
+                <input type="hidden" name="keywords" value="{{ keywords }}">
+                <input type="hidden" name="category" value="{{ category }}">
+            {% else %}
+                <input type="submit" value="Gönder" class="btn btn-primary btn-block">
+            {% endif %}
+        </form>
+    </div>
 </body>
 </html>

@@ -1,0 +1,6 @@
+2025-08-20 04:04:58 - config - INFO - ✅ Config dosyası yüklendi. Environment değişkenleri başarıyla alındı.
+2025-08-20 04:04:58 - chromadb.telemetry.product.posthog - INFO - Anonymized telemetry enabled. See                     https://docs.trychroma.com/telemetry for more information.
+2025-08-20 04:04:58 - main - INFO - 📥 Veritabanındaki sorular ChromaDB ile senkronize ediliyor...
+2025-08-20 04:05:04 - utils.embeddings - INFO - 📦 Chroma Koleksiyon Durumu - Toplam 1 kayıt
+2025-08-20 04:05:04 - utils.embeddings - INFO -    1 → Elektrik faturası ne zaman ödenir?
+2025-08-20 04:05:04 - main - INFO - ✅ Chroma senkronu tamamlandı. Eklendi: 0, Zaten vardı: 1
