@@ -2,11 +2,12 @@ from fastapi import APIRouter, Request, Query
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 import logging
+from config import TEMPLATES_DIR, TEMPLATES
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 CATEGORIES = ["Tahakkuk", "Tahsilat", "Diğer"]
 
@@ -26,8 +27,7 @@ def read_root(request: Request, success: int | None = Query(None)):
         
         if success == 1:
             context["success"] = "Soru başarıyla eklendi!"
-            
-        return templates.TemplateResponse("form.html", context)
+        return templates.TemplateResponse(TEMPLATES["form"], context)
     except Exception as e:
         logger.error(f"Anasayfa render hatası: {e}", exc_info=True)
-        return templates.TemplateResponse("error.html", {"request": request, "message": "Bir hata oluştu."})
+        return templates.TemplateResponse(TEMPLATES["error"], {"request": request, "message": "Bir hata oluştu."})
