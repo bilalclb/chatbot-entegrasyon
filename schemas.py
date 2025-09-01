@@ -8,3 +8,5 @@ class QuestionCreate(BaseModel):
     answer: str
     keywords: str
     category: str
+
+#Bu kod, API’ye gelen ve giden verilerin biçimini tanımlar.

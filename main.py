@@ -79,7 +79,10 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         content={"error": True, "message": exc.detail},
     )
 
-
 @app.get("/chroma-all")
 def chroma_all():
     return {"count": len(list_documents()), "items": list_documents()}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=False)

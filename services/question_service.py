@@ -36,3 +36,6 @@ def add_question_to_db(db: Session, question_data):
 
     logger.info(f"[Service] Yeni soru eklendi: {new_question.question}")
     return new_question
+
+# Bu kod, yeni soruları veritabanına eklerken benzerlik kontrolü yapar.
+# Ayrıca, soruları Chroma'ya ve JSON dosyasına kaydeder.

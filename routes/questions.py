@@ -121,3 +121,8 @@ async def post_form(
             "show_confirmation": False,
         }
         return templates.TemplateResponse(TEMPLATES["form"], context)
+    
+# Bu kod, FastAPI kullanarak soru ekleme formu sağlar.
+# Form gönderildiğinde, benzer sorular kontrol edilir ve kullanıcıya onay sorulur
+# Eğer kullanıcı onay verirse veya benzer soru yoksa, yeni soru veritabanına eklenir.
+# Başarı durumunda anasayfaya yönlendirilir, hata durumunda form tekrar gösterilir.

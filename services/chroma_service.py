@@ -10,8 +10,11 @@ chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
 
 def _get_or_create_collection():
     try:
+        # Koleksiyon varsa al
         return chroma_client.get_collection(name=CHROMA_COLLECTION_NAME)
-    except Exception:
+    except Exception as e:
+        logger.warning(f"⚠️ Koleksiyon alınamadı, yeniden oluşturuluyor: {e}")
+        # Yoksa oluştur
         return chroma_client.create_collection(
             name=CHROMA_COLLECTION_NAME,
             metadata=CHROMA_COLLECTION_METADATA
@@ -48,7 +51,7 @@ def list_documents():
             for i, q in zip(all_data.get("ids", []), all_data.get("documents", []))
         ]
     except Exception as e:
-        logger.error(f"Chroma listesi alınamadı: {e}")
+        logger.error(f"❌ Chroma listesi alınamadı: {e}")
         return []
 
 def log_status():
@@ -57,4 +60,8 @@ def log_status():
         total = len(all_data.get("ids", []))
         logger.info(f"📦 Chroma Koleksiyon Durumu - Toplam {total} kayıt")
     except Exception as e:
-        logger.error(f"Chroma koleksiyonu okunamadı: {e}")
+        logger.error(f"❌ Chroma koleksiyonu okunamadı: {e}")
+
+# Bu kod, Chroma vektör veritabanı ile etkileşim için temel işlevler sağlar.
+# Koleksiyon oluşturma, belge ekleme, arama ve listeleme işlevlerini içerir.
+# Ayrıca, hata durumlarını ele alır ve durumu günlüğe kaydeder.

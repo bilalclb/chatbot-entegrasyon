@@ -1,0 +1,50 @@
+[Unit]
+Description=Sohbet Botu - AI Chat Application
+Documentation=https://github.com/bilalcelebi/sohbet-botu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=celeb
+Group=celeb
+WorkingDirectory=/opt/sohbet-botu
+
+# Ortam değişkenleri
+EnvironmentFile=/opt/sohbet-botu/.env
+Environment="PATH=/opt/sohbet-botu/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+
+# Başlatma komutu
+ExecStart=/opt/sohbet-botu/venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
+
+# Log ve veri dizinleri
+PermissionsStartOnly=true
+ExecStartPre=/bin/mkdir -p /var/log/sohbet-botu /var/lib/sohbet-botu
+ExecStartPre=/bin/chown celeb:celeb /var/log/sohbet-botu /var/lib/sohbet-botu
+
+# Restart
+Restart=always
+RestartSec=10
+
+# Kaynak limitleri
+LimitNOFILE=65536
+LimitNPROC=32768
+MemoryMax=1G
+CPUQuota=200%
+
+# Güvenlik
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/log/sohbet-botu /var/lib/sohbet-botu /opt/sohbet-botu /opt/sohbet-botu/.env
+
+# Log yönlendirme
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sohbet-botu
+
+[Install]
+WantedBy=multi-user.target

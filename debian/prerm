@@ -1,0 +1,63 @@
+#!/bin/bash
+set -e
+
+APP_NAME="sohbet-botu"
+APP_USER="sohbet-botu"
+APP_HOME="/opt/$APP_NAME"
+SERVICE_NAME="$APP_NAME"
+SERVICE_PATH="/etc/systemd/system/$SERVICE_NAME.service"
+
+log() {
+    echo "[prerm] $1"
+}
+
+case "$1" in
+    remove|upgrade|deconfigure)
+        log "🛑 Servisler durduruluyor..."
+
+        # Servis aktifse durdur
+        if systemctl is-active --quiet "$SERVICE_NAME"; then
+            log "⏹️ Servis durduruluyor..."
+            systemctl stop "$SERVICE_NAME" || log "⚠️ Servis durdurulamadı"
+        fi
+
+        # Servis dosyası varsa devre dışı bırak
+        if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
+            if systemctl list-unit-files | grep -q "$SERVICE_NAME.service"; then
+                if systemctl is-enabled --quiet "$SERVICE_NAME"; then
+                    log "🚫 Servis devre dışı bırakılıyor..."
+                    systemctl disable "$SERVICE_NAME" || log "⚠️ Servis devre dışı bırakılamadı"
+                fi
+            fi
+        fi
+
+        # Kullanıcı işlemlerini sonlandır
+        if id "$APP_USER" &>/dev/null; then
+            log "🔪 Kullanıcı işlemleri sonlandırılıyor..."
+            killall -u "$APP_USER" -q || true
+            sleep 2
+            killall -u "$APP_USER" -q || true
+        fi
+
+        # Port kontrolü
+        for port in 8000 11434; do
+            if ss -tlnp | grep ":$port " >/dev/null 2>&1; then
+                log "⚠️ Port $port hala kullanımda"
+            fi
+        done
+
+        log "✅ Kaldırma öncesi işlemler tamamlandı"
+        ;;
+
+    failed-upgrade)
+        log "⚠️ Başarısız güncelleme sonrası temizlik..."
+        systemctl stop "$SERVICE_NAME" 2>/dev/null || true
+        systemctl daemon-reload 2>/dev/null || true
+        ;;
+
+    *)
+        log "❌ Bilinmeyen argüman: '$1' (işlem yapılmadı)"
+        ;;
+esac
+
+exit 0

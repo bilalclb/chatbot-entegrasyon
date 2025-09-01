@@ -1,0 +1,182 @@
+#!/bin/bash
+set -e
+
+APP_NAME="sohbet-botu"
+APP_USER="celeb"
+APP_HOME="/opt/$APP_NAME"
+VENV_PATH="$APP_HOME/venv"
+SERVICE_NAME="$APP_NAME"
+LOG_DIR="/var/log/$APP_NAME"
+DATA_DIR="/var/lib/$APP_NAME"
+CERT_PATH="/home/$APP_USER/.postgresql/postgresql.crt"
+
+log() { echo "[postinst] $1"; }
+
+check_port() {
+    local port=$1
+    if ss -tlnp | grep ":$port " >/dev/null 2>&1; then
+        log "⚠️ Port $port kullanımda, servis çakışması olabilir"
+        return 1
+    fi
+    return 0
+}
+
+# Ortam kontrolü
+if ! command -v python3 >/dev/null || ! dpkg -s python3-venv >/dev/null 2>&1; then
+    log "📦 python3-venv eksik, kuruluyor..."
+    apt-get update && apt-get install -y python3 python3-venv
+fi
+
+if ! command -v curl >/dev/null; then
+    log "📦 curl eksik, kuruluyor..."
+    apt-get update && apt-get install -y curl
+fi
+
+# runuser fallback
+if command -v runuser >/dev/null; then
+    RUN_AS="runuser -u"
+else
+    RUN_AS="sudo -u"
+fi
+
+case "$1" in
+    configure)
+        log "🔧 Sohbet Botu kurulumu başlatılıyor..."
+
+        check_port 8000 || true
+        check_port 11434 || true
+
+        # Dizinler
+        mkdir -p "$APP_HOME" "$LOG_DIR" "$DATA_DIR"
+        chown -R "$APP_USER:$APP_USER" "$APP_HOME" "$LOG_DIR" "$DATA_DIR"
+        chmod 755 "$APP_HOME" "$LOG_DIR" "$DATA_DIR"
+
+        # Logrotate
+        cat > /etc/logrotate.d/$APP_NAME << EOF
+$LOG_DIR/*.log {
+    daily
+    missingok
+    rotate 30
+    compress
+    delaycompress
+    notifempty
+    su $APP_USER $APP_USER
+    postrotate
+        systemctl reload-or-restart $SERVICE_NAME > /dev/null 2>&1 || true
+    endscript
+}
+EOF
+
+        # Virtualenv
+        log "🐍 Virtualenv kuruluyor..."
+        $RUN_AS "$APP_USER" -- python3 -m venv "$VENV_PATH"
+        $RUN_AS "$APP_USER" -- "$VENV_PATH/bin/pip" install --upgrade pip setuptools wheel
+
+        # Paketler
+        if [ -f "$APP_HOME/requirements.txt" ]; then
+            log "📦 Paketler yükleniyor (requirements.txt)..."
+            $RUN_AS "$APP_USER" -- "$VENV_PATH/bin/pip" install -r "$APP_HOME/requirements.txt"
+        else
+            log "⚠️ requirements.txt yok, temel paketler yükleniyor..."
+            $RUN_AS "$APP_USER" -- "$VENV_PATH/bin/pip" install fastapi uvicorn sqlalchemy psycopg2-binary ollama chromadb jinja2 python-multipart pydantic-settings openai
+        fi
+
+        # .env oluştur
+        if [ ! -f "$APP_HOME/.env" ]; then
+            log "📝 .env oluşturuluyor..."
+            cat > "$APP_HOME/.env" << 'EOF'
+DEBUG=false
+HOST=0.0.0.0
+PORT=8000
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=bge-m3
+DATABASE_URL=postgresql://kullanici:sifre@aiven-db-url:5432/db_adi
+LOG_LEVEL=INFO
+LOG_FILE=/var/log/sohbet-botu/app.log
+SECRET_KEY=your-secret-key-here-change-this
+ALLOWED_HOSTS=localhost,127.0.0.1
+CHROMA_HOST=localhost
+CHROMA_PORT=8001
+EOF
+            chown "$APP_USER:$APP_USER" "$APP_HOME/.env"
+            chmod 600 "$APP_HOME/.env"
+        fi
+
+        # Validasyon
+        if ! grep -q "DATABASE_URL=" "$APP_HOME/.env"; then
+            log "❌ .env içinde DATABASE_URL tanımlı değil, servis çalışmayabilir"
+        fi
+
+        # Ollama kurulumu
+        if ! command -v ollama >/dev/null; then
+            log "📥 Ollama indiriliyor..."
+            curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh
+            bash /tmp/ollama-install.sh
+        fi
+
+        # Ollama servisi
+        systemctl daemon-reexec
+        systemctl daemon-reload
+
+        if systemctl list-unit-files | grep -q "ollama.service"; then
+            systemctl enable ollama.service || true
+            systemctl start ollama.service || log "⚠️ Ollama servisi başlatılamadı"
+        fi
+
+        # Ollama API
+        log "⏳ Ollama API bekleniyor..."
+        timeout=60
+        while [ $timeout -gt 0 ]; do
+            if curl -s http://localhost:11434/api/tags >/dev/null 2>&1; then
+                log "✅ Ollama API hazır"
+                break
+            fi
+            sleep 2
+            timeout=$((timeout - 2))
+        done
+
+        # Model kontrolü
+        if [ $timeout -gt 0 ]; then
+            if ! $RUN_AS "$APP_USER" -- ollama show bge-m3 >/dev/null 2>&1; then
+                log "📥 bge-m3 modeli indiriliyor..."
+                $RUN_AS "$APP_USER" -- ollama pull bge-m3 || log "⚠️ Model indirilemedi"
+            else
+                log "✅ bge-m3 modeli zaten mevcut"
+            fi
+        else
+            log "⚠️ Ollama API erişilemedi"
+        fi
+
+        # Servis başlatma
+        if [ -f "/etc/systemd/system/$SERVICE_NAME.service" ]; then
+            systemctl enable "$SERVICE_NAME.service"
+            systemctl start "$SERVICE_NAME.service" || log "⚠️ Servis başlatılamadı"
+            sleep 5
+            if systemctl is-active --quiet "$SERVICE_NAME.service"; then
+                log "✅ Servis çalışıyor"
+            else
+                log "❌ Servis çalışmıyor, logları kontrol edin"
+                journalctl -n 20 -u "$SERVICE_NAME.service"
+            fi
+        else
+            log "⚠️ Servis dosyası eksik: /etc/systemd/system/$SERVICE_NAME.service"
+        fi
+
+        log "✅ Kurulum tamamlandı!"
+        log "📄 Servis: systemctl status $SERVICE_NAME"
+        log "📋 Loglar: journalctl -u $SERVICE_NAME -f"
+        log "🌐 Web: http://localhost:8000"
+        log "⚙️ Konfigürasyon: $APP_HOME/.env"
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        log "Kurulum iptal edildi: $1"
+        ;;
+        
+    *)
+        log "Bilinmeyen argüman: '$1'"
+        exit 1
+        ;;
+esac
+
+exit 0

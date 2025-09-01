@@ -9,3 +9,5 @@ class Question(Base):
     answer = Column(String, nullable=False)
     keywords = Column(String)
     category = Column(String)
+
+#Bu kod, veritabanında kullanılacak tabloyu tanımlar.

@@ -1,0 +1,8 @@
+main.py opt/sohbet-botu/
+routes/ opt/sohbet-botu/routes/
+services/ opt/sohbet-botu/services/
+utils/ opt/sohbet-botu/utils/
+requirements.txt opt/sohbet-botu/
+sohbet-botu.service etc/systemd/system/
+ollama.service etc/systemd/system/
+fastapi.service etc/systemd/system/

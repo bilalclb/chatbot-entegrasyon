@@ -1,0 +1,14 @@
+[Unit]
+Description=FastAPI Chatbot Servisi
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sohbet-botu/app.py
+Restart=always
+User=sohbetbot
+WorkingDirectory=/opt/sohbet-botu/
+EnvironmentFile=/opt/sohbet-botu/.env
+
+[Install]
+WantedBy=multi-user.target

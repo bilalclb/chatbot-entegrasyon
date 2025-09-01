@@ -15,3 +15,6 @@ def save_question_to_json(question):
         "category": question.category,
     })
     write_json(QUESTIONS_FILE, data)
+
+# Bu kod, soruları JSON dosyasına kaydetmek ve okumak için yardımcı işlevler sağlar.
+# Dosya yoksa oluşturur ve mevcut verileri korur.

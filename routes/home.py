@@ -31,3 +31,7 @@ def read_root(request: Request, success: int | None = Query(None)):
     except Exception as e:
         logger.error(f"Anasayfa render hatası: {e}", exc_info=True)
         return templates.TemplateResponse(TEMPLATES["error"], {"request": request, "message": "Bir hata oluştu."})
+    
+# Bu kod, aslında giriş noktası. Kullanıcı buradan form ekranını görüyor.
+# Soru başarıyla eklenirse, URL parametresi sayesinde anasayfada başarı mesajı çıkıyor. 
+# Eğer hata olursa bunu logluyoruz ve özel hata sayfasına yönlendiriyoruz.

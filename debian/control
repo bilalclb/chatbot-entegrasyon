@@ -1,0 +1,16 @@
+Package: sohbet-botu
+Version: 1.0.0
+Section: web
+Priority: optional
+Architecture: all
+Maintainer: Bilal Çelebi <celebi.bilal@outlook.com>
+Depends: python3 (>= 3.8), python3-pip, python3-venv, python3-virtualenv, systemd, curl, ca-certificates, wget, gnupg2, lsb-release
+Recommends: postgresql-client
+Suggests: docker.io
+Conflicts: sohbet-botu-dev
+Provides: chatbot-service
+Homepage: https://github.com/bilalclb/chatbot-entegrasyon
+Description: FastAPI tabanlı AI sohbet botu.
+ Ollama LLM motoru ile entegre çalışan FastAPI tabanlı sohbet botu.
+ Kurulum sonrası otomatik olarak systemd servisi olarak çalışır.
+ Virtualenv ortamında iz bırakmadan çalışır ve uzaktaki PostgreSQL veritabanına bağlanabilir.

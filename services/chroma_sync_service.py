@@ -62,3 +62,6 @@ def force_full_sync(db: Session) -> int:
     except Exception as e:
         logger.error(f"Force sync hatası: {e}")
         return 0
+    
+# Bu kod, veritabanındaki soruları Chroma vektör veritabanıyla senkronize eder.
+# Eksik olanları ekler ve veritabanında olmayanları siler.

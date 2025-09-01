@@ -16,3 +16,6 @@ def get_embedding(text: str, model: str = "bge-m3") -> np.ndarray:
     except Exception as e:
         logger.error(f"Embedding çıkarılamadı: {e}")
         raise RuntimeError(f"Embedding çıkarılamadı: {e}")
+
+# Bu kod, Ollama API'sini (bge-m3) kullanarak metin için gömme (embedding) çıkarır.
+# Gömme vektörünü normalize eder ve hata durumlarını ele alır.

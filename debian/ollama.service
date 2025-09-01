@@ -1,0 +1,14 @@
+[Unit]
+Description=Ollama LLM Backend
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/sohbet-botu/services/ollama_backend.py
+Restart=always
+User=sohbetbot
+WorkingDirectory=/opt/sohbet-botu/services/
+EnvironmentFile=/opt/sohbet-botu/.env
+
+[Install]
+WantedBy=multi-user.target

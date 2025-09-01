@@ -40,7 +40,7 @@ DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 formatter = IPFormatter(LOG_FORMAT, DATE_FORMAT)
 
-file_handler = logging.FileHandler("app.log")
+file_handler = logging.FileHandler("/var/log/sohbet-botu/app.log")
 file_handler.setFormatter(formatter)
 
 console_handler = logging.StreamHandler()
@@ -83,3 +83,5 @@ def debug_ip_info(request):
     logger.info("=== DEBUG IP INFO END ===")
     
     return debug_info
+
+#Bu kod, gelen tüm isteklerin IP bilgisin alır ve loglara ekler. IP, tarih/saat, log seviyesi ve mesajla birlikte loglanır.

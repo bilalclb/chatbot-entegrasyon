@@ -1,0 +1,82 @@
+#!/bin/bash
+set -e
+
+APP_NAME="sohbet-botu"
+APP_USER="sohbet-botu"
+APP_HOME="/opt/$APP_NAME"
+SERVICE_PATH="/etc/systemd/system/$APP_NAME.service"
+LOGROTATE_PATH="/etc/logrotate.d/$APP_NAME"
+
+log() {
+    echo "[postrm] $1"
+}
+
+case "$1" in
+    remove)
+        log "📦 Paket kaldırılıyor (veriler korunuyor)..."
+
+        # Servisi durdur ve kaldır
+        if systemctl list-unit-files | grep -q "$APP_NAME.service"; then
+            systemctl stop "$APP_NAME.service" || log "⚠️ Servis durdurulamadı"
+            systemctl disable "$APP_NAME.service" || true
+            rm -f "$SERVICE_PATH"
+            systemctl daemon-reload
+            log "🧹 Servis dosyası kaldırıldı"
+        fi
+
+        [ -f "$LOGROTATE_PATH" ] && rm -f "$LOGROTATE_PATH"
+
+        log "✅ Kaldırma tamamlandı (kullanıcı ve veriler korundu)"
+        ;;
+
+    purge)
+        log "🧨 Tam temizlik başlatılıyor..."
+
+        # Servisi durdur ve kaldır
+        if systemctl list-unit-files | grep -q "$APP_NAME.service"; then
+            systemctl stop "$APP_NAME.service" || log "⚠️ Servis durdurulamadı"
+            systemctl disable "$APP_NAME.service" || true
+            rm -f "$SERVICE_PATH"
+            systemctl daemon-reload
+        fi
+
+        [ -f "$LOGROTATE_PATH" ] && rm -f "$LOGROTATE_PATH"
+
+        # Uygulama dizinlerini kaldır
+        for path in "$APP_HOME" "/var/log/$APP_NAME" "/var/lib/$APP_NAME"; do
+            if [ -d "$path" ]; then
+                log "🗑️ Dizin kaldırılıyor: $path"
+                rm -rf "$path"
+            fi
+        done
+
+        # Kullanıcıyı kaldır
+        if id "$APP_USER" &>/dev/null; then
+            log "👤 Kullanıcı kaldırılıyor: $APP_USER"
+
+            killall -u "$APP_USER" 2>/dev/null || true
+            sleep 2
+            killall -u "$APP_USER" 2>/dev/null || true
+
+            userdel "$APP_USER" 2>/dev/null || log "⚠️ Kullanıcı silinemedi"
+
+            HOME_DIR=$(getent passwd "$APP_USER" | awk -F: '{print $6}')
+            [ -d "$HOME_DIR" ] && rm -rf "$HOME_DIR"
+
+            getent group "$APP_USER" >/dev/null && groupdel "$APP_USER" 2>/dev/null || true
+        fi
+
+        log "✅ Tam temizlik tamamlandı - tüm izler silindi"
+        ;;
+
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        log "ℹ️ İşlem türü: $1 (özel işlem yapılmadı)"
+        ;;
+
+    *)
+        log "❌ Bilinmeyen argüman: '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0
